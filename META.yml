@@ -1,0 +1,8 @@
+name: RT-Extension-PGroongaSearch
+version: 0.01
+abstract: PGroonga search backend for Request Tracker 5
+author:
+  - Arean Narrayan <arean82@gmail.com>
+license: gpl
+requires:
+  RT: 5.0.0

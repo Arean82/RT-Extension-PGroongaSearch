@@ -1,0 +1,93 @@
+NAME
+    RT-Extension-PGroongaSearch - PGroonga-powered full-text search for RT
+
+VERSION
+    0.02
+
+RT VERSION
+    Works with RT 5.0 and newer (PostgreSQL backend only).
+
+DESCRIPTION
+    This extension integrates PGroonga with Request Tracker (RT), providing a
+    high-performance, PostgreSQL-native alternative to Elasticsearch for full-
+    text search.
+
+    PGroonga enables:
+      * Fast, multilingual full-text search
+      * Typo-tolerant fuzzy matching
+      * Regex search capabilities
+      * Seamless integration inside PostgreSQL
+
+    With this extension, RT can perform powerful searches over ticket subjects,
+    descriptions, and comments directly using PGroonga indexes.
+
+CONFIGURATION
+    Add the following to your RT_SiteConfig.pm:
+
+        Set(%FullTextSearch,
+            Enable  => 1,
+            Indexed => 2,    # PGroonga backend
+            Module  => 'RT::Search::PGroonga',
+        );
+
+    Restart your RT server after updating configuration.
+
+INSTALLATION
+    perl Makefile.PL
+    make
+    make install
+        May need root permissions.
+
+    make initdb
+        Creates required PGroonga indexes safely (idempotent).
+
+    Edit /opt/rt5/etc/RT_SiteConfig.pm
+        Add the configuration snippet from "CONFIGURATION".
+
+    Clear Mason cache:
+            rm -rf /opt/rt5/var/mason_data/obj
+
+    Restart your webserver.
+
+USAGE
+    Example searches in RT:
+
+        Content LIKE 'login error'
+            Matches tickets containing the phrase (PGroonga &@ operator).
+
+        Content FUZZY 'logn'
+            Typo-tolerant fuzzy search (PGroonga &^ operator).
+
+        Body MATCHES 'timeout|expired'
+            Regex search across body text (PGroonga &~ operator).
+
+        Subject = 'Server Down'
+            Exact match (PGroonga &= operator).
+
+DATABASE CHANGES
+    This extension adds PGroonga indexes:
+
+        idx_tickets_pgroonga on tickets(subject, description)
+        idx_transactions_pgroonga on transactions(data)
+
+    No schema modifications are made to RT core tables.
+    Index creation is safe to rerun during upgrades.
+
+AUTHOR
+    Arean Narrayan <arean82@gmail.com>
+
+BUGS
+    Report bugs via email to:
+
+        L<bug-RT-Extension-PGroongaSearch@rt.cpan.org|mailto:bug-RT-Extension-PGroongaSearch@rt.cpan.org>
+
+    Or via the web at:
+
+        L<https://rt.cpan.org/Public/Dist/Display.html?Name=RT-Extension-PGroongaSearch>.
+
+LICENSE AND COPYRIGHT
+    This software is Copyright (c) 2025 by Arean Narrayan.
+
+    This is free software, licensed under:
+
+      The GNU General Public License, Version 2, June 1991

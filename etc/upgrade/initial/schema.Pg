@@ -1,0 +1,32 @@
+-- Enable PGroonga if not installed
+CREATE EXTENSION IF NOT EXISTS pgroonga;
+
+-- Create PGroonga index on tickets (subject + description)
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_indexes
+    WHERE tablename = 'tickets'
+      AND indexname = 'idx_tickets_pgroonga'
+  ) THEN
+    EXECUTE 'CREATE INDEX idx_tickets_pgroonga
+             ON tickets
+             USING pgroonga (subject, description)';
+  END IF;
+END$$;
+
+-- Create PGroonga index on transactions (data column)
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_indexes
+    WHERE tablename = 'transactions'
+      AND indexname = 'idx_transactions_pgroonga'
+  ) THEN
+    EXECUTE 'CREATE INDEX idx_transactions_pgroonga
+             ON transactions
+             USING pgroonga (data)';
+  END IF;
+END$$;
